@@ -1,51 +1,41 @@
 class Solution {
 private:
-
-    void swap(int i, int j, vector<int>& nums) {
-        int t = nums[i];
-        nums[i] = nums[j];
-        nums[j] = t;
-    }
-
     void recurPermute(int index, vector<int>& nums,
-                      vector<vector<int>>& ans) {
+                      vector<int>& ds, vector<vector<int>>& ans,
+                      vector<bool>& used) {
 
-        if(index == nums.size()) {
-            vector<int> ds;
-
-            for(int i = 0; i < nums.size(); i++) {
-                ds.push_back(nums[i]);
-            }
-
+        if(ds.size() == nums.size()) {
             ans.push_back(ds);
             return;
         }
 
-        unordered_set<int> st;
+        for(int i = 0; i < nums.size(); i++) {
 
-        for(int i = index; i < nums.size(); i++) {
+            if(used[i]) continue;
 
-            if(st.find(nums[i]) != st.end()) {
+            if(i > 0 && nums[i] == nums[i-1] && !used[i-1])
                 continue;
-            }
 
-            st.insert(nums[i]);
+            used[i] = true;
+            ds.push_back(nums[i]);
 
-            swap(i, index, nums);
+            recurPermute(index + 1, nums, ds, ans, used);
 
-            recurPermute(index + 1, nums, ans);
-
-            swap(i, index, nums);
+            ds.pop_back();
+            used[i] = false;
         }
     }
 
 public:
-
     vector<vector<int>> permuteUnique(vector<int>& nums) {
 
         vector<vector<int>> ans;
+        vector<int> ds;
+        vector<bool> used(nums.size(), false);
 
-        recurPermute(0, nums, ans);
+        sort(nums.begin(), nums.end());
+
+        recurPermute(0, nums, ds, ans, used);
 
         return ans;
     }
